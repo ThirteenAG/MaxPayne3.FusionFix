@@ -81,28 +81,30 @@ DX10, DX10.1 and DX11 blood sprites reject nearly transparent pixels so their in
 
 ### Selective texture mip skipping
 
-For textures whose highest-resolution mip looks blocky, add their exact texture names
-to `plugins/MaxPayne3.FusionFix.TextureMipSkip.txt`, one per line, without `.dds` or
-a dictionary path. The game's `pack:/` prefix and `.dds` suffix are stripped when
-matching. Names are case-insensitive; `#` and `;` start comments. Restart
-the game after editing the list.
+For textures whose highest-resolution mip looks blocky, add entries to
+`plugins/MaxPayne3.FusionFix.TextureMipSkip.txt`. A bare texture name applies to
+every copy. To target only one copy, use its full extracted source path through
+the texture filename, for example:
 
-At Very High texture quality, listed 2D textures use mip 1 as their highest-resolution
-level (half the width and height). Other textures and lower texture-quality settings
-keep their original behavior. DirectX 9, 10, 10.1 and 11 use the game's own mip-upload
-path. Textures without another usable mip are left alone. The list includes
-`brick_cinder_41b_dm`, its companion normal map `brick_cinder_41_nm`,
-`d_blood_impacts_med_d` and `d_blood_impacts_med_n`;
-an empty or missing list disables the hooks.
-This uses the texture's existing lower
-mips; it does not generate filtered replacements for a poorly authored mip chain.
-For a material to resemble the game's High texture setting, list its normal and
-specular maps as well as its diffuse map. A diffuse-only entry leaves surface
-lighting detail at Very High quality.
+```text
+brick_cinder_41b_dm
+pc\levels\s_busdep\bus_bld1.rpf\bus_bld1_txd1.wtd\brick_cinder_41b_dm.dds
+```
 
-The optional [DDS candidate scanner](tools/TextureMipScanner/README.md) compares
-nearest-half-size mip 0 with the actual mip 1, groups duplicate copies, previews
-the comparison and exports reviewed names for this list.
+Full-path entries are case-insensitive, accept either slash direction and an
+optional `pack:/` prefix, and only match that exact source path. The `.dds`
+extension is optional. `#` and `;` start comments. Restart the game after editing
+the list.
+
+At Very High texture quality, listed 2D textures use mip 1 as their
+highest-resolution level (half the width and height). Other textures and lower
+texture-quality settings keep their original behavior. DirectX 9, 10, 10.1 and 11
+use the game's own mip-upload path. Textures without another usable mip are left
+alone. The list includes `brick_cinder_41b_dm` and its companion normal map
+`brick_cinder_41_nm`; an empty or missing list disables the hooks. This uses the
+texture's existing lower mips; it does not generate filtered replacements for a
+poorly authored mip chain. For a material to resemble the game's High texture
+setting, list its normal and specular maps as well as its diffuse map.
 
 # Building
 
@@ -135,3 +137,5 @@ If you have an idea for a fix, add a module with its implementation to [source](
 # Reporting issues
 
 If you've encountered an issue, report it [here](https://github.com/ThirteenAG/MaxPayne3.FusionFix/issues).
+
+
