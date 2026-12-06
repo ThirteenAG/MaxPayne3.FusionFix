@@ -77,6 +77,8 @@ High polling-rate mouse movement uses the full accumulated input each frame, pre
 
 The ending cutscene of chapter 10 (the bus depot) loads all of its characters in time, the garage panel in a cutscene of that chapter slides as on console, and changing graphics settings no longer starts the water over. Options that can't be changed with the current settings are greyed out in the menus.
 
+Many walls, floors and props no longer look blocky up close with Texture Quality at Very High: their largest texture is the next smaller one with every pixel doubled, so the smaller one is used and smoothed normally.
+
 # Building
 
 Run `premake5.bat` to generate the Visual Studio solution in `build`, then build it.
