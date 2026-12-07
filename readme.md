@@ -79,6 +79,8 @@ The ending cutscene of chapter 10 (the bus depot) loads all of its characters in
 
 Many walls, floors and props no longer look blocky up close with Texture Quality at Very High: their largest texture is the next smaller one with every pixel doubled, so the smaller one is used and smoothed normally.
 
+Blood spray in the kill camera is as dense with DirectX 10 and 11 as with DirectX 9; most of it was missing there.
+
 # Building
 
 Run `premake5.bat` to generate the Visual Studio solution in `build`, then build it.
