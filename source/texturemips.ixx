@@ -2,7 +2,9 @@ module;
 
 #include <common.hxx>
 #include <algorithm>
+#include <array>
 #include <cstddef>
+#include <cstdlib>
 #include <dxgiformat.h>
 
 export module texturemips;
@@ -29,46 +31,135 @@ private:
     };
     static_assert(offsetof(Texture, pixels) == 80);
 
-    // The 4x4 pixel indices of a compressed block (2 bits each for colors, 3 bits for alpha): every second column and
-    // row repeats the one before it
-    static bool IsColorDoubled(const uint8_t* block)
+    // Per pixel, all channels together
+    static constexpr int MaxMipDifference = 96;
+
+    struct Pixel
     {
-        const auto indices = *reinterpret_cast<const uint32_t*>(block + 4);
-        return ((indices ^ (indices >> 2)) & 0x33333333) == 0 && ((indices ^ (indices >> 8)) & 0x00FF00FF) == 0;
+        int channels[4];
+    };
+
+    // A compressed block of 4x4 pixels
+    using Block = std::array<Pixel, 16>;
+
+    static Block Decode(const uint8_t* data, bool hasAlpha)
+    {
+        const auto color = hasAlpha ? data + 8 : data;
+        const auto first = *reinterpret_cast<const uint16_t*>(color);
+        const auto second = *reinterpret_cast<const uint16_t*>(color + 2);
+        const auto indices = *reinterpret_cast<const uint32_t*>(color + 4);
+
+        auto expand = [](uint16_t value) -> Pixel
+        {
+            return { (value >> 11) * 255 / 31, ((value >> 5) & 63) * 255 / 63, (value & 31) * 255 / 31, 255 };
+        };
+        Pixel colors[4] = { expand(first), expand(second) };
+        if (hasAlpha || first > second)
+        {
+            for (int i = 0; i < 3; ++i)
+            {
+                colors[2].channels[i] = (colors[0].channels[i] * 2 + colors[1].channels[i]) / 3;
+                colors[3].channels[i] = (colors[0].channels[i] + colors[1].channels[i] * 2) / 3;
+            }
+            colors[2].channels[3] = colors[3].channels[3] = 255;
+        }
+        else
+        {
+            for (int i = 0; i < 3; ++i)
+                colors[2].channels[i] = (colors[0].channels[i] + colors[1].channels[i]) / 2;
+            colors[2].channels[3] = 255;
+            colors[3] = {};
+        }
+
+        Block block;
+        for (int i = 0; i < 16; ++i)
+            block[i] = colors[(indices >> (i * 2)) & 3];
+
+        if (hasAlpha)
+        {
+            const int steps = data[0] > data[1] ? 7 : 5;
+            int alphas[8] = { data[0], data[1] };
+            for (int i = 1; i < steps; ++i)
+                alphas[i + 1] = (data[0] * (steps - i) + data[1] * i) / steps;
+            if (steps == 5)
+                alphas[7] = 255;
+
+            const auto alphaIndices = *reinterpret_cast<const uint64_t*>(data) >> 16;
+            for (int i = 0; i < 16; ++i)
+                block[i].channels[3] = alphas[(alphaIndices >> (i * 3)) & 7];
+        }
+        return block;
     }
 
-    static bool IsAlphaDoubled(const uint8_t* block)
+    static int Difference(const Pixel& a, const Pixel& b)
     {
-        const auto indices = *reinterpret_cast<const uint64_t*>(block) >> 16;
-        return ((indices ^ (indices >> 3)) & 0x1C71C71C71C7) == 0 && ((indices ^ (indices >> 12)) & 0x000FFF000FFF) == 0;
+        int result = 0;
+        for (int i = 0; i < 4; ++i)
+            result += std::abs(a.channels[i] - b.channels[i]);
+        return result;
     }
 
-    // Stops at the first block with detail of its own, for other textures usually the first few
     static bool IsLargestMipDoubled(const Texture& texture)
     {
-        const auto end = texture.pixels + texture.height * texture.pitch;
+        bool hasAlpha = false;
         switch (texture.format)
         {
             case MAKEFOURCC('D', 'X', 'T', '1'):
             case DXGI_FORMAT_BC1_UNORM:
             case DXGI_FORMAT_BC1_UNORM_SRGB:
-                for (auto block = texture.pixels; block < end; block += 8)
-                {
-                    if (!IsColorDoubled(block))
-                        return false;
-                }
-                return true;
+                break;
             case MAKEFOURCC('D', 'X', 'T', '5'):
             case DXGI_FORMAT_BC3_UNORM:
             case DXGI_FORMAT_BC3_UNORM_SRGB:
-                for (auto block = texture.pixels; block < end; block += 16)
-                {
-                    if (!IsColorDoubled(block + 8) || !IsAlphaDoubled(block))
-                        return false;
-                }
-                return true;
+                hasAlpha = true;
+                break;
+            default:
+                return false;
         }
-        return false;
+
+        // A thousand blocks all over the texture are enough. The odd step doesn't stay in the same columns.
+        const int blockSize = hasAlpha ? 16 : 8;
+        const int columns = texture.width / 4;
+        const int blocks = columns * (texture.height / 4);
+        const int step = (blocks / 1024) | 1;
+
+        // Within a block, the pixels of a doubled pair are the same and those on either side of its middle aren't
+        int64_t withinColumns = 0, betweenColumns = 0, withinRows = 0, betweenRows = 0;
+        for (int i = 0; i < blocks; i += step)
+        {
+            const auto block = Decode(texture.pixels + i * blockSize, hasAlpha);
+            for (int j = 0; j < 4; ++j)
+            {
+                withinColumns += Difference(block[j * 4], block[j * 4 + 1]) + Difference(block[j * 4 + 2], block[j * 4 + 3]);
+                betweenColumns += Difference(block[j * 4 + 1], block[j * 4 + 2]) * 2;
+                withinRows += Difference(block[j], block[j + 4]) + Difference(block[j + 8], block[j + 12]);
+                betweenRows += Difference(block[j + 4], block[j + 8]) * 2;
+            }
+        }
+
+        // Some textures were changed a little after they were doubled, others were resized again in one direction
+        const auto within = withinColumns + withinRows;
+        const auto between = betweenColumns + betweenRows;
+        const bool oneDirection = withinColumns * 50 < betweenColumns || withinRows * 50 < betweenRows;
+        if (within * 10 >= between * (oneDirection ? 3 : 1))
+            return false;
+
+        // The next mip of a few patterns, such as the scanlines of screens, is a different image
+        const auto nextMip = texture.pixels + texture.height * texture.pitch;
+        int64_t difference = 0, count = 0;
+        for (int i = 0; i < blocks; i += step)
+        {
+            const int column = i % columns, row = i / columns;
+            const auto block = Decode(texture.pixels + i * blockSize, hasAlpha);
+            const auto next = Decode(nextMip + (row / 2 * (columns / 2) + column / 2) * blockSize, hasAlpha);
+            for (int y = 0; y < 2; ++y)
+            {
+                for (int x = 0; x < 2; ++x)
+                    difference += Difference(block[y * 8 + x * 2], next[(row % 2 * 2 + y) * 4 + column % 2 * 2 + x]);
+            }
+            count += 4;
+        }
+        return difference < count * MaxMipDifference;
     }
 
     // eax is the number of mips the game skips for the texture quality setting
@@ -78,9 +169,7 @@ private:
         if (regs.eax != 0 || !texture.pixels || (texture.type & 0x1F) != 0 || texture.mips < 2)
             return;
 
-        // The next mip of some small patterns, such as the scanlines of screens, is a different image
-        const auto [smaller, larger] = std::minmax(texture.width, texture.height);
-        if (smaller >= 8 && larger >= 256 && IsLargestMipDoubled(texture))
+        if (std::min(texture.width, texture.height) >= 8 && IsLargestMipDoubled(texture))
             regs.eax = 1;
     }
 
