@@ -39,12 +39,13 @@ private:
     static inline std::vector<std::vector<void*>> buttonTexPtrs;
     static inline void** gameButtonPtrs = nullptr;
     static inline void** gameControllerPtrs = nullptr;
-    static inline void** controllerDstTexPtr = nullptr;
+    static inline uint8_t* controllerImage = nullptr;   // the picture on the Gamepad page, while that page is open
+    static inline bool (__thiscall* UITexture__SetTexture)(void*, uint32_t hash) = nullptr;
     static void ButtonsCallback()
     {
         auto prefvalueindex = FusionFixSettings.GetInt(PREF_BUTTONS);
-        if (controllerDstTexPtr && static_cast<size_t>(prefvalueindex) < controllerTexPtrs.size() && controllerTexPtrs[prefvalueindex])
-            *controllerDstTexPtr = controllerTexPtrs[prefvalueindex];
+        if (controllerImage && static_cast<size_t>(prefvalueindex) < controllerTexPtrs.size() && controllerTexPtrs[prefvalueindex])
+            UITexture__SetTexture(controllerImage, controllerTexHashes[prefvalueindex]);
         if (gameButtonPtrs && static_cast<size_t>(prefvalueindex) < buttonTexPtrs.size())
         {
             for (auto b = buttons.begin(); b < buttons.end(); b++)
@@ -146,18 +147,29 @@ public:
             {
                 void operator()(injector::reg_pack& regs)
                 {
-                    *(uint32_t*)(regs.esi + 0x104) = regs.eax;
                     if (bIsController)
                     {
-                        controllerDstTexPtr = (void**)(regs.esi + 0x104);
+                        controllerImage = reinterpret_cast<uint8_t*>(regs.esi);
                         auto v = FusionFixSettings.GetInt(PREF_BUTTONS);
                         if (v > gLastControllerTextureIndex) v = 0; else if (v < 0) v = gLastControllerTextureIndex;
+                        // The game goes on to count the image's use of the texture in eax
                         if (controllerTexPtrs[v])
-                            *controllerDstTexPtr = controllerTexPtrs[v];
+                            regs.eax = reinterpret_cast<uint32_t>(controllerTexPtrs[v]);
                     }
                     bIsController = false;
+                    *(uint32_t*)(regs.esi + 0x104) = regs.eax;
                 }
             }; injector::MakeInline<LoadControllerTexture>(pattern.get_first(0), pattern.get_first(6));
+
+            UITexture__SetTexture = reinterpret_cast<decltype(UITexture__SetTexture)>(hook::get_pattern("53 56 8B F1 8B 06 8B 90 5C 02 00 00 FF D2 8B 86 0C 01 00 00 32 DB"));
+
+            // UITexture's clean-up, which its destructor calls
+            pattern = hook::pattern("56 8B F1 8B 06 8B 90 74 01 00 00 FF D2 84 C0 74 25 8B 06 8B 90 5C 02 00 00");
+            static auto ImageDestroyed = safetyhook::create_mid(pattern.get_first(), [](SafetyHookContext& regs)
+            {
+                if (regs.ecx == reinterpret_cast<uintptr_t>(controllerImage))
+                    controllerImage = nullptr;
+            });
 
             FusionFix::onIniFileChange() += []()
             {
