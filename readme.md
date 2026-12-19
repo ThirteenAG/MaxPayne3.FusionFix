@@ -45,9 +45,9 @@ This projects aims to add new features and fix some issues in Max Payne 3. Also 
 
 ### New menu options
 
-Fusion Fix options are available under **Settings -> Plugins -> Fusion Fix**; the Plugins row comes right after Graphics. The page starts with a **Preset** selector (Vanilla, Recommended, Enhanced) and **Apply Preset**, which asks for a confirmation; **Restore Defaults** resets the page's settings.
+Fusion Fix options are available under **Settings -> Plugins -> Fusion Fix**; the Plugins row comes right after Graphics. Display, graphics and controls options are added to the game's own **Display**, **Graphics** and **Controls** pages instead. The Fusion Fix page starts with a **Preset** selector (Vanilla, Recommended, Enhanced) and **Apply Preset**, which asks for a confirmation; **Restore Defaults** resets the page's settings.
 
-FOV, subtitle size, and outline size use sliders. Blur and the SMAA edge view are not in the menu, set them in the CFG or an editor. Changes save automatically to `plugins/MaxPayne3.FusionFix.cfg`, which is written in full with a comment for every setting when it's missing. Older INI files are not read any more. Edit the CFG while the game is closed.
+FOV, subtitle size, outline size, draw distance, anti-aliasing sharpness and the HDR brightness settings use sliders. The SMAA edge view (`AntiAliasing = 2`) and SkipIntelVendorChecks are not in the menu, set them in the CFG or an editor. Changes save automatically to `plugins/MaxPayne3.FusionFix.cfg`, which is written in full with a comment for every setting when it's missing. Older INI files are not read any more. Edit the CFG while the game is closed.
 
 Menu labels and descriptions follow the game language in all ten supported languages. Settings are described with [ASI Settings](https://github.com/ThirteenAG/FusionFixUtils/tree/main/asi_settings), so editors such as FusionFixHub can change them too, and other plugins with a description, such as Fusion Rain Droplets, get their own pages after Fusion Fix's. See [docs/settings.md](docs/settings.md).
 
@@ -60,7 +60,15 @@ Menu labels and descriptions follow the game language in all ten supported langu
 - **CutsceneSkip**, the skip button skips every cutscene and video, also the ones the game doesn't let you skip. Their last seconds still play, so the story continues just as after watching them
 - **HideSkipButton**, added an option to hide ![skip](https://i.imgur.com/vwELI93.png) in cutscenes
 - **UnlockSprintLook**, look up and down while sprinting as far as when walking, instead of the camera staying level
+- **ConsoleSubtitles**, uses the Xbox 360 HD subtitle size and wrapping
+- **SubtitlesSizeMultiplier**, subtitle size, 1 is the original size
 - **OutlinesSizeMultiplier**, added an option to increase the size of subtitle text outlines
+- **BorderlessWindowed**, removes the window borders in windowed mode, in **SETTINGS -> GRAPHICS**
+- **ConfineCursor**, keeps the mouse cursor inside the game window while the game is active
+- **GamepadIcons**, controller button icons: Xbox 360, Xbox One, PlayStation 3, PlayStation 4, PlayStation 5, Nintendo Switch, Steam Deck or Steam Controller
+- **HudAspectRatioConstraint**, centers the HUD within the chosen aspect ratio; Auto places the HUD at the edges of the screen
+- **CustomFOV**, adds up to 45 degrees to the gameplay field of view
+- **HDR**, native HDR output with **HDRPaperWhite** (brightness of white and the interface) and **HDRPeakBrightness** (set to your display's peak brightness). Requires an HDR display with Windows HDR on, DirectX 11 and the game's MSAA off
 - **DisableDeviceChangeEvent**, fixes an issue when the game randomly enters pause menu
 - **LightSyncRGB**, only Logitech hardware is supported, requires Logitech G HUB app
 
@@ -69,11 +77,16 @@ Menu labels and descriptions follow the game language in all ten supported langu
   [**Watch full clip on YouTube**](https://youtu.be/-gucoqZh0mI)
 
 - **ConsoleGamma**, emulates the gamma curve of the console versions, 1 is the Xbox 360 preset, 2 is the PlayStation 3 preset. Works on every renderer the game supports (DirectX 9, 10, 10.1 and 11), the preset can be switched at any time
-- **SMAA**, adds enhanced subpixel morphological antialiasing as a post-processing effect
+- **AntiAliasing**, Off, SMAA, TAA, DLAA or FSR. SMAA works on every renderer. TAA, DLAA and FSR require DirectX 11 with the game's MSAA off; DLAA and FSR also require the upscalers installed with FusionFixHub. **AntiAliasingSharpness** sharpens the image after TAA, DLAA or FSR
+- **DrawDistance**, scales model visibility and level-of-detail distances from 1x (original) to 4x
 - **FPSLimit**, limits the frame rate: Unlimited, the refresh rate of the display or 30 to 1000 FPS, in **SETTINGS -> GRAPHICS** right after VSync
 - **CheckForUpdates**, off by default: when on, looks up the newest version at fusionfix.io when the game starts and tells you in the game; with FusionFixHub in the game folder, its update page opens when you close the game
 
-High polling-rate mouse movement uses the full accumulated input each frame, preserving sensitivity without an extra wrapper.
+High polling-rate mouse movement uses the full accumulated input each frame, preserving sensitivity without an extra wrapper, and the mouse turns the camera at the same speed at every frame rate.
+
+At high frame rates, the camera's blend into and out of ragdoll (such as the camera shake when landing from a shootdodge) and water physics and effects (helicopter downwash, buoyancy, boat and swim ripples) work as they do at 30 FPS.
+
+The game no longer crashes after the opening of a new game when the profile is signed in but offline, or when a leaderboard record has ten or more digits. Intel graphics can use DirectX 10 and 11, which the game otherwise only allows DirectX 9 on.
 
 The ending cutscene of chapter 10 (the bus depot) loads all of its characters in time, the garage panel in a cutscene of that chapter slides as on console, and changing graphics settings no longer starts the water over. Options that can't be changed with the current settings are greyed out in the menus.
 
