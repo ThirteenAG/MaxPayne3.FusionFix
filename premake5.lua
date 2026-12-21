@@ -106,7 +106,7 @@ workspace "MaxPayne3.FusionFix"
    filter "configurations:Debug"
       defines { "ASI_OVERLAY" }
       files { "external/FusionFixUtils/imgui/imgui.cpp", "external/FusionFixUtils/imgui/imgui_draw.cpp", "external/FusionFixUtils/imgui/imgui_tables.cpp", "external/FusionFixUtils/imgui/imgui_widgets.cpp" }
-      files { "external/FusionFixUtils/imgui/backends/imgui_impl_win32.cpp", "external/FusionFixUtils/imgui/backends/imgui_impl_dx11.cpp" }
+      files { "external/FusionFixUtils/imgui/backends/imgui_impl_win32.cpp", "external/FusionFixUtils/imgui/backends/imgui_impl_dx9.cpp", "external/FusionFixUtils/imgui/backends/imgui_impl_dx11.cpp" }
    filter { "configurations:Release", "files:external/FusionFixUtils/imgui/**" }
       excludefrombuild "On"
    filter {}

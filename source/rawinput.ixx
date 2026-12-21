@@ -88,11 +88,17 @@ export namespace CursorClip
 class RawInput
 {
     static inline SafetyHookMid mouseMotionHook;
-    static inline const DIMOUSESTATE2* mouseState = nullptr;
+    static inline DIMOUSESTATE2* mouseState = nullptr;
     static inline ptrdiff_t nMouseEventsOffset = 0;   // the buffered mouse events on the stack
 
     static void ReadMouseMotion(SafetyHookContext& context)
     {
+#ifdef ASI_OVERLAY
+        // Another input provider can append buttons after the DirectInput filter.
+        // Clear the final state before the game consumes it.
+        if (MP3Overlay::BlocksInput())
+            *mouseState = {};
+#endif
         MouseMotion::UseImmediateState(context.esp, nMouseEventsOffset, *mouseState);
     }
 

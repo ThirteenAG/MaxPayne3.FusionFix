@@ -83,6 +83,9 @@ public:
     // From the hook that runs before the game resets or recreates its device.
     static void OnLostDevice()
     {
+#ifdef ASI_OVERLAY
+        MP3Overlay::BeforeReset();
+#endif
         PostFX9::OnLostDevice();
         AntiAliasing::OnLostDevice();
     }
@@ -207,11 +210,21 @@ public:
             {
                 CPostFX::Render(POSTFX_STAGE_GAMMA);
                 IDirect3DDevice9* pDevice = nullptr;
+#ifdef ASI_OVERLAY
+                if (CPostFX::AcquireDirect3D9Device(&pDevice))
+                {
+                    if (asi_automation_frames::Wanted(ASI_AUTOMATION_STAGE_AFTER_UI))
+                        asi_automation_frames::Fire(ASI_AUTOMATION_STAGE_AFTER_UI, pDevice);
+                    MP3Overlay::Present9(pDevice);
+                    pDevice->Release();
+                }
+#else
                 if (asi_automation_frames::Wanted(ASI_AUTOMATION_STAGE_AFTER_UI) && CPostFX::AcquireDirect3D9Device(&pDevice))
                 {
                     asi_automation_frames::Fire(ASI_AUTOMATION_STAGE_AFTER_UI, pDevice);
                     pDevice->Release();
                 }
+#endif
                 FrameLimit::BeforePresent();
             });
         };
