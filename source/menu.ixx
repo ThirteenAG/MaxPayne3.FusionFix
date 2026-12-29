@@ -1,6 +1,5 @@
 module;
 #include <common.hxx>
-#include "OverlayInput.hpp"
 #include <charconv>
 #include <cmath>
 #include <cstddef>
@@ -18,6 +17,7 @@ export module menu;
 import common;
 import comvars;
 import settings;
+import overlay;
 
 namespace FusionMenu
 {
@@ -1167,7 +1167,7 @@ Action* SelectedAction(const Screen& state, UI row)
 
 int __fastcall OptionsInput(UI screen, void*)
 {
-    if (MP3Overlay::BlocksInput()) return 0;
+    if (Overlay::BlocksInput()) return 0;
     auto found = optionsScreens.find(screen);
     if (found == optionsScreens.end()) return optionsInputHook.thiscall<int>(screen);
     auto& options = found->second;

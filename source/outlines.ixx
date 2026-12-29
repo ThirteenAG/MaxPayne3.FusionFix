@@ -2,13 +2,14 @@ module;
 
 #include <common.hxx>
 #include <algorithm>
-#include "ConsoleSubtitleKerning.hpp"
+#include <optional>
 
 export module outlines;
 
 import common;
 import comvars;
 import settings;
+import subtitlekerning;
 
 namespace
 {
@@ -48,16 +49,8 @@ namespace
     {
         if (renderConsoleSubtitle)
         {
-            const auto key = (uint32_t{ first } << 16) | second;
-            for (const auto& pair : ConsoleSubtitleKerning::XboxPairs)
-            {
-                if (pair.key == key)
-                    return pair.adjustment;
-            }
-
-            const auto& pcOnly = ConsoleSubtitleKerning::PcOnlyPairs;
-            if (std::binary_search(std::begin(pcOnly), std::end(pcOnly), key))
-                return 0;
+            if (const auto kerning = GetConsoleKerning(first, second))
+                return *kerning;
         }
         return GetFontKerning(font, first, second);
     }

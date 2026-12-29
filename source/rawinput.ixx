@@ -3,17 +3,17 @@ module;
 #include <common.hxx>
 #include <Commctrl.h>
 #include <atomic>
-#include "OverlayInput.hpp"
-#include "MouseMotion.hpp"
+#include <dinput.h>
 
 export module rawinput;
 
 import common;
 import comvars;
 import settings;
+import overlay;
 
 // Keeps the cursor inside the game window's client area while the game has the focus (MAIN.ConfineCursor). The game's
-// own clips (the whole window, fullscreen only) are left out, see Overlay.cpp.
+// own clips (the whole window, fullscreen only) are left out, see overlay.ixx.
 export namespace CursorClip
 {
     std::atomic<bool> clipped = false;
@@ -30,7 +30,7 @@ export namespace CursorClip
     void Update()
     {
         // Free while unfocused or minimized, and while the settings overlay is open
-        if (!FusionFixSettings.GetInt(PREF_CONFINECURSOR) || !gWnd || GetForegroundWindow() != gWnd || IsIconic(gWnd) || MP3Overlay::BlocksInput())
+        if (!FusionFixSettings.GetInt(PREF_CONFINECURSOR) || !gWnd || GetForegroundWindow() != gWnd || IsIconic(gWnd) || Overlay::BlocksInput())
         {
             Release();
             return;
@@ -96,10 +96,16 @@ class RawInput
 #ifdef ASI_OVERLAY
         // Another input provider can append buttons after the DirectInput filter.
         // Clear the final state before the game consumes it.
-        if (MP3Overlay::BlocksInput())
+        if (Overlay::BlocksInput())
             *mouseState = {};
 #endif
-        MouseMotion::UseImmediateState(context.esp, nMouseEventsOffset, *mouseState);
+
+        auto& count = *reinterpret_cast<DWORD*>(context.esp + 4);
+        auto events = reinterpret_cast<DIDEVICEOBJECTDATA*>(context.esp + nMouseEventsOffset);
+        events[0] = { DIMOFS_X, static_cast<DWORD>(mouseState->lX) };
+        events[1] = { DIMOFS_Y, static_cast<DWORD>(mouseState->lY) };
+        events[2] = { DIMOFS_Z, static_cast<DWORD>(mouseState->lZ) };
+        count = 3;
     }
 
     // The camera turns by the frame's mouse movement times its time step, so the same movement turned the camera

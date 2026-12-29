@@ -4,12 +4,12 @@ module;
 #include <d3d9.h>
 #include <d3d11.h>
 #include <automation/asi_automation_frames.h>
-#include "OverlayInput.hpp"
 
 export module postfx;
 
 import common;
 import settings;
+import overlay;
 
 import postfxcommon;
 import postfxdx9;
@@ -84,7 +84,7 @@ public:
     static void OnLostDevice()
     {
 #ifdef ASI_OVERLAY
-        MP3Overlay::BeforeReset();
+        Overlay::BeforeReset();
 #endif
         PostFX9::OnLostDevice();
         AntiAliasing::OnLostDevice();
@@ -168,7 +168,7 @@ public:
             {
                 CPostFX::Render(POSTFX_STAGE_GAMMA);
                 asi_automation_frames::Fire(ASI_AUTOMATION_STAGE_AFTER_UI, CPostFX::GetCommonSwapChain());
-                MP3Overlay::Present(static_cast<IDXGISwapChain*>(CPostFX::GetCommonSwapChain()));
+                Overlay::Present(static_cast<IDXGISwapChain*>(CPostFX::GetCommonSwapChain()));
                 HDR::BeforePresent(static_cast<IDXGISwapChain*>(CPostFX::GetCommonSwapChain()), regs.ebx);
                 FrameLimit::BeforePresent();
             });
@@ -182,7 +182,7 @@ public:
             {
                 CPostFX::Render(POSTFX_STAGE_GAMMA);
                 asi_automation_frames::Fire(ASI_AUTOMATION_STAGE_AFTER_UI, CPostFX::GetCommonSwapChain());
-                MP3Overlay::Present(static_cast<IDXGISwapChain*>(CPostFX::GetCommonSwapChain()));
+                Overlay::Present(static_cast<IDXGISwapChain*>(CPostFX::GetCommonSwapChain()));
                 FrameLimit::BeforePresent();
             });
 
@@ -215,7 +215,7 @@ public:
                 {
                     if (asi_automation_frames::Wanted(ASI_AUTOMATION_STAGE_AFTER_UI))
                         asi_automation_frames::Fire(ASI_AUTOMATION_STAGE_AFTER_UI, pDevice);
-                    MP3Overlay::Present9(pDevice);
+                    Overlay::Present9(pDevice);
                     pDevice->Release();
                 }
 #else
@@ -236,7 +236,7 @@ public:
         {
             CPostFX::Shutdown();
             HDR::Shutdown();
-            MP3Overlay::Shutdown();
+            Overlay::Shutdown();
         };
     }
 } PostFX;

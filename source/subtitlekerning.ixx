@@ -1,12 +1,16 @@
-#pragma once
+module;
 
-#include <cstdint>
+#include <common.hxx>
+#include <algorithm>
+#include <optional>
 
-namespace ConsoleSubtitleKerning
+export module subtitlekerning;
+
+namespace
 {
     // Differences between the loaded PC Gotham kerning table and the Xbox 360 Gotham font.
     // Each key contains the first UTF-16 code unit in the high word and the second in the low word.
-    inline constexpr uint32_t PcOnlyPairs[] = {
+    constexpr uint32_t PcOnlyPairs[] = {
         0x002F0073, 0x00410041, 0x0041004D, 0x00410055, 0x00410064, 0x00410410, 0x0041041C, 0x00410422,
         0x00410441, 0x00410443, 0x00420065, 0x0042006F, 0x00420422, 0x00420435, 0x0042043E, 0x00420445,
         0x00430054, 0x00430410, 0x00430422, 0x00430443, 0x00430445, 0x00440061, 0x0044006F, 0x00440410,
@@ -136,10 +140,25 @@ namespace ConsoleSubtitleKerning
         int8_t adjustment;
     };
 
-    inline constexpr PairOverride XboxPairs[] = {
+    constexpr PairOverride XboxPairs[] = {
         { 0x00520054, 2 },
         { 0x00560065, 2 },
         { 0x0056006F, 2 },
         { 0x00630065, 2 },
     };
+}
+
+// What the Xbox 360 font uses for a pair of characters, nothing when the PC font agrees with it
+export std::optional<int8_t> GetConsoleKerning(uint16_t first, uint16_t second)
+{
+    const auto key = (uint32_t{ first } << 16) | second;
+    for (const auto& pair : XboxPairs)
+    {
+        if (pair.key == key)
+            return pair.adjustment;
+    }
+
+    if (std::binary_search(std::begin(PcOnlyPairs), std::end(PcOnlyPairs), key))
+        return 0;
+    return std::nullopt;
 }
