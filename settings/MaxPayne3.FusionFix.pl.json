@@ -35,7 +35,7 @@
   "gamepadicons.description": "Wybierz ikony przycisków kontrolera.",
   "devicechange": "Ignoruj zmiany urządzeń",
   "devicechange.description": "Zapobiega otwieraniu menu pauzy przez powiadomienia o zmianach urządzeń.",
-  "hudaspect": "Proporcje HUD",
+  "hudaspect": "Limit proporcji HUD",
   "hudaspect.description": "Wyśrodkowuje HUD w wybranych proporcjach, nie szerzej niż ekran. Auto wykorzystuje cały ekran.",
   "fov": "Dodatkowe pole widzenia",
   "fov.description": "Dodaje do 45 stopni do pola widzenia. 0 zachowuje oryginalne pole widzenia.",

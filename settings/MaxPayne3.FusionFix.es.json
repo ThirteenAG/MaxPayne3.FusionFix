@@ -35,7 +35,7 @@
   "gamepadicons.description": "Elige los iconos de los botones del mando.",
   "devicechange": "Ignorar cambios de dispositivo",
   "devicechange.description": "Evita que los cambios de dispositivo abran el menú de pausa.",
-  "hudaspect": "Relación de aspecto del HUD",
+  "hudaspect": "Límite de proporciones del HUD",
   "hudaspect.description": "Centra el HUD con esta relación de aspecto, sin superar el ancho de pantalla. Auto usa toda la pantalla.",
   "fov": "Campo de visión adicional",
   "fov.description": "Añade hasta 45 grados al campo de visión. 0 usa el valor original.",

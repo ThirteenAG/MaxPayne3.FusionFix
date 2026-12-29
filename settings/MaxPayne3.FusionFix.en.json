@@ -35,7 +35,7 @@
   "gamepadicons.description": "Choose the controller button artwork.",
   "devicechange": "Ignore device changes",
   "devicechange.description": "Prevent device-change notifications from randomly opening the pause menu.",
-  "hudaspect": "HUD aspect ratio",
+  "hudaspect": "HUD Aspect Ratio Constraint",
   "hudaspect.description": "Center the HUD within this aspect ratio, capped to the screen width. Auto uses the full screen.",
   "fov": "Additional FOV",
   "fov.description": "Add up to 45 degrees to the gameplay field of view. 0 uses the original FOV.",

@@ -35,7 +35,7 @@
   "gamepadicons.description": "Wähle die Darstellung der Controllertasten.",
   "devicechange": "Gerätewechsel ignorieren",
   "devicechange.description": "Verhindere, dass Gerätewechsel unbeabsichtigt das Pausenmenü öffnen.",
-  "hudaspect": "HUD-Seitenverhältnis",
+  "hudaspect": "HUD-Seitenverhältnis begrenzen",
   "hudaspect.description": "Zentriere das HUD innerhalb dieses Seitenverhältnisses. Bei \"Autom.\" wird der Bildschirm gefüllt.",
   "fov": "FOV-Erweiterung",
   "fov.description": "Erweitere das FOV um bis zu 45 Grad. Mit 0 bleibst du beim Original-FOV.",

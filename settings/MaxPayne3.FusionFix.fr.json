@@ -35,7 +35,7 @@
   "gamepadicons.description": "Choisir les icônes des boutons de la manette.",
   "devicechange": "Ignorer les périphériques",
   "devicechange.description": "Empêcher les changements de périphérique d'ouvrir le menu pause.",
-  "hudaspect": "Format du HUD",
+  "hudaspect": "Format limite du HUD",
   "hudaspect.description": "Centrer le HUD dans ce format, sans dépasser l'écran. Auto utilise tout l'écran.",
   "fov": "Champ de vision ajouté",
   "fov.description": "Ajouter jusqu'à 45 degrés au champ de vision. 0 conserve la valeur d'origine.",

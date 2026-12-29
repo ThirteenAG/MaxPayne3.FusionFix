@@ -45,7 +45,7 @@ export class CSettings
     // References into the plugin's values, which follow every change from menus and editors
     static inline std::array<const int*, COUNT> ints{};
     static inline std::array<const float*, COUNT> floats{};
-    // The HUD aspect ratio is text in the file ("Auto", "16:9", "1.78"); the code uses
+    // The HUD aspect ratio constraint is text in the file ("Auto", "16:9", "1.78"); the code uses
     // the ratio, -1 for Auto.
     static inline std::atomic<float> hudAspectRatio = -1.0f;
     static inline std::atomic<bool> changed = false;

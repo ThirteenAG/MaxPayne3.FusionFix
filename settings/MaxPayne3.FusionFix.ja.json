@@ -35,7 +35,7 @@
   "gamepadicons.description": "コントローラーのボタンアイコンを選択します。",
   "devicechange": "デバイス変更を無視",
   "devicechange.description": "デバイス変更の通知でポーズメニューが勝手に開くことを防ぎます。",
-  "hudaspect": "HUD のアスペクト比",
+  "hudaspect": "HUD アスペクト比の制限",
   "hudaspect.description": "画面幅を超えない範囲で、この比率に HUD を中央配置します。自動では画面全体を使います。",
   "fov": "視野角の追加量",
   "fov.description": "プレイ中の視野角に最大 45 度を追加します。0 は元の視野角です。",

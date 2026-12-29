@@ -35,7 +35,7 @@
   "gamepadicons.description": "컨트롤러 버튼 아이콘을 선택합니다.",
   "devicechange": "장치 변경 무시",
   "devicechange.description": "장치 변경 알림으로 일시 정지 메뉴가 열리는 것을 방지합니다.",
-  "hudaspect": "HUD 화면비",
+  "hudaspect": "HUD 화면비 제한",
   "hudaspect.description": "화면 너비 내에서 이 화면비로 HUD를 중앙에 배치합니다. 자동은 전체 화면을 사용합니다.",
   "fov": "추가 시야각",
   "fov.description": "게임 시야각에 최대 45도를 추가합니다. 0은 원래 시야각입니다.",

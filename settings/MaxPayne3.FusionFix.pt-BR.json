@@ -35,7 +35,7 @@
   "gamepadicons.description": "Escolha os ícones dos botões do controle.",
   "devicechange": "Ignorar troca de dispositivos",
   "devicechange.description": "Impede que alterações de dispositivos abram o menu de pausa.",
-  "hudaspect": "Proporção do HUD",
+  "hudaspect": "Limite de proporção do HUD",
   "hudaspect.description": "Centraliza o HUD nesta proporção, limitado à largura da tela. Auto usa a tela inteira.",
   "fov": "Campo de visão adicional",
   "fov.description": "Adiciona até 45 graus ao campo de visão. 0 usa o valor original.",
